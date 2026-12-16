@@ -1,0 +1,48 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.0
+httpx>=0.28.1
+pydantic==2.9.2
+PyYAML==6.0.2
+prometheus-client==0.21.0
+python-dotenv==1.0.1
+beautifulsoup4==4.12.3
+tldextract==5.1.2
+opentelemetry-api==1.26.0
+opentelemetry-sdk==1.26.0
+jsonschema==4.23.0
+redis==5.0.8
+playwright==1.64.1  # pinned to the version proven in production; bump deliberately (Chromium comes with it)
+# Phase 1 providers
+ddgs>=9.9.3
+
+# Content extraction libraries
+trafilatura>=2.3.0        # Best article extraction (2.3 adds JSON-LD metadata, table and forum fixes)
+extruct>=0.18.0           # schema.org JSON-LD / microdata / OpenGraph (v2 structured fields)
+curl_cffi>=0.14.0         # HTTP client with browser profiles (v2 static fetch tier)
+feedparser>=6.0.11        # RSS/Atom/RDF parsing (v2 discovery)
+lxml>=5.0                 # HTML link extraction (v2 discovery; already a trafilatura dependency)
+readability-lxml>=0.8.1   # Mozilla Readability port
+html2text>=2024.2.26      # HTML → Markdown
+markdownify>=0.12.1       # HTML → Markdown (better tables)
+
+# PDF extraction
+pdfplumber>=0.10.3        # PDF text + tables
+PyMuPDF>=1.23.8           # Fast PDF parsing
+
+# Office documents (v2 extraction: Excel, Word)
+openpyxl>=3.1             # .xlsx
+xlrd>=2.0                 # .xls
+python-docx>=1.1          # .docx
+
+# Reddit media resolution (Consumer B): cold-path external host resolver
+gallery-dl>=1.32.1        # imgur albums and other pages Reddit posts link to
+
+# Utility libraries
+dateparser>=1.2.0         # Date parsing
+htmldate>=1.6.0           # Extract publish dates
+langdetect>=1.0.9         # Language detection
+url-normalize>=1.4.3      # URL normalization
+charset-normalizer>=3.3.2 # Encoding detection
+
+# IANA timezone data for quota reset boundaries, including Windows
+tzdata>=2025.1

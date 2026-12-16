@@ -1,0 +1,16 @@
+# Settings per client, keyed by the X-Client-Id a request carries. Every key is optional, and a client that is not
+# listed here works with the defaults. Put your own clients in client-overrides.local.yaml: it is merged over this
+# file, so an update of this file never touches them.
+clients:
+  example-app:
+    # USD ceiling per UTC day, provider and model spend together; past it requests answer 429 budget_exceeded.
+    budgets: { daily_usd: 10 }
+    # Rate limits for this client that replace a provider's catalog limits.
+    provider_overrides:
+      tavily: { rpm: 200 }
+      brave:  { rps: 2 }
+    # v2 settings (docs/design/07_V2_API.md, "Per-client settings"). They are fallbacks: a value sent with a request
+    # wins. How old a cached page the client accepts is never set here; each request sends max_age_s.
+    v2:
+      # What the app searches and extracts for. The v2 router classifies queries with it.
+      purpose: "Follows battery storage news: launches, partnerships, prices and research."

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Provider Catalog",
+  "type": "object",
+  "properties": {
+    "providers": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "display_name": {"type": "string"},
+          "enabled": {"type": "boolean"},
+          "auto_select": {"type": "boolean"},
+          "ops": {"type": "array", "items": {"type": "string"}},
+          "env_keys": {"type": "object"},
+          "active_plan": {"type": ["string", "null"]},
+          "quota_timezone": {"type": "string", "minLength": 1},
+          "limits": {"$ref": "#/$defs/limits"},
+          "units": {"type": "object"},
+          "pricing_usd": {"type": "object"},
+          "rights": {"type": "object"},
+          "plans": {"type": "object", "additionalProperties": {"type": "object", "properties": {"limits": {"$ref": "#/$defs/limits"}}}},
+          "params": {"type": "object"},
+          "ttls": {"type": "object"}
+        },
+        "required": ["display_name", "ops"]
+      }
+    },
+    "fallbacks": {"type": "object"}
+  },
+  "required": ["providers"],
+  "$defs": {
+    "limits": {
+      "type": "object",
+      "properties": {
+        "daily_cap": {"type": ["integer", "null"], "minimum": 0},
+        "monthly_cap": {"type": ["integer", "null"], "minimum": 0}
+      }
+    }
+  }
+}
+

@@ -1,0 +1,115 @@
+services:
+  # Mullvad VPN tunnel (WireGuard) with a built-in HTTP proxy on :8888.
+  # The gateway egresses *selectively* through this — per-request via the
+  # `use_proxy` option, or by default for providers in GATEWAY_PROXY_PROVIDERS.
+  # gluetun fails closed: if the tunnel drops, proxied requests fail instead of
+  # leaving over the gateway's own address. Direct providers are unaffected.
+  #
+  # Optional: it starts only with the "vpn" profile (`docker compose --profile vpn up -d`),
+  # and the gateway uses it only when GATEWAY_PROXY_URL is set (http://gluetun:8888).
+  gluetun:
+    profiles: ["vpn"]
+    image: qmcgaw/gluetun
+    container_name: search-gateway-vpn
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=mullvad
+      - VPN_TYPE=wireguard
+      # Docker Desktop / WSL2: kernelspace WireGuard often establishes but
+      # passes no traffic (handshake "complete" yet all dials i/o timeout).
+      # Forcing the userspace implementation fixes that.
+      - WIREGUARD_IMPLEMENTATION=userspace
+      - WIREGUARD_PRIVATE_KEY=${MULLVAD_WG_PRIVATE_KEY}
+      # The Mullvad-assigned internal address (not a secret), paired 1:1 with
+      # MULLVAD_WG_PRIVATE_KEY - regenerating the key changes BOTH, so they live
+      # together in .env. A key/address mismatch is the worst failure mode here:
+      # Mullvad completes the WireGuard handshake and then silently blackholes
+      # every packet, so the tunnel looks connected while all traffic times out.
+      # IPv4-only: gluetun refuses to start if this includes the Mullvad config's
+      # IPv6 (fc00:...) entry, so strip it when copying from a downloaded .conf.
+      - WIREGUARD_ADDRESSES=${MULLVAD_WG_ADDRESS}
+      - SERVER_CITIES=${MULLVAD_CITY:-}
+      # Built-in HTTP proxy that tunnels through the VPN.
+      - HTTPPROXY=on
+      - HTTPPROXY_LISTENING_ADDRESS=:8888
+      # Control server (status/public-IP API) bound on all interfaces so the
+      # gateway container can read VPN health at http://gluetun:8000 for the
+      # dashboard Egress tab.
+      - HTTP_CONTROL_SERVER_ADDRESS=:8000
+    ports:
+      # Optional: expose the proxy to the host for a connectivity test, e.g.
+      #   curl --proxy http://127.0.0.1:8888 https://am.i.mullvad.net/connected
+      - "127.0.0.1:8888:8888"
+    volumes:
+      # Control-server auth: grant the gateway read-only access to the public-IP
+      # route (used by the dashboard Egress tab). Recent gluetun denies all
+      # control routes by default without this.
+      - ./gluetun/auth/config.toml:/gluetun/auth/config.toml:ro
+    restart: unless-stopped
+
+  gateway:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    build: .
+    container_name: search-gateway
+    # Run tini as PID 1 so orphaned child processes get reaped.
+    # Without this, uvicorn is PID 1; Playwright's node driver spawns chromium,
+    # and when the driver exits those chromium processes reparent to uvicorn,
+    # which never calls wait() on them. They accumulate as permanent zombies
+    # (~2 per /v1/extract) until the cgroup pids.max is exhausted and the
+    # container can no longer fork. Observed 6,604 zombies over 9 days.
+    init: true
+    ports:
+      - "7083:7083"
+    env_file:
+      - path: .env        # provider keys and settings (env.example); optional, the gateway runs without any
+        required: false
+    environment:
+      - GATEWAY_DB_PATH=/data/gateway.db
+      - PROVIDER_CATALOG_PATH=/app/provider-catalog.yaml
+      - CLIENT_OVERRIDES_PATH=/app/client-overrides.yaml
+      # Egress proxy: http://gluetun:8888 for the gluetun service above; unset, every
+      # provider goes out directly. Providers use it per-request (`use_proxy: true`) or by
+      # default when listed in GATEWAY_PROXY_PROVIDERS (comma-separated, e.g. "duckduckgo").
+      # The x provider has its own setting, X_WEB_EGRESS (default "direct").
+      - GATEWAY_PROXY_URL=${GATEWAY_PROXY_URL:-}
+      # VPN status source for the dashboard Egress tab (gluetun control server).
+      - GLUETUN_CONTROL_URL=http://gluetun:8000
+      # v2's decision and chat models (query routing, page checks, structured fields, scanned-PDF OCR) go through
+      # an LLM gateway at this address (docs/design/07_V2_API.md, "Models"). Unset, they are off and v2 uses its
+      # deterministic rules. KEENABLE_API_KEY (v2 primary search and fallback page reader) lives in .env.
+      - GENERATIVE_GATEWAY_URL=${GENERATIVE_GATEWAY_URL:-}
+    volumes:
+      - gateway_data:/data
+    depends_on:
+      gluetun:
+        condition: service_started
+        required: false
+    restart: unless-stopped
+
+  frontend:
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    build:
+      context: ./frontend
+    container_name: search-gateway-frontend
+    environment:
+      - GATEWAY_URL=http://gateway:7083
+      - NEXT_TELEMETRY_DISABLED=1
+    depends_on:
+      - gateway
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
+
+volumes:
+  gateway_data:

@@ -1,0 +1,17 @@
+# gluetun control-server authentication (mounted at /gluetun/auth/config.toml).
+#
+# Recent gluetun builds deny all control-server routes by default until a role
+# grants access. The search-gateway dashboard's Egress tab only needs to READ
+# the VPN's public IP to show tunnel status, so we expose exactly that one
+# read-only route without auth. Every other control route stays default-denied
+# (no kill-switch / restart / config control is reachable).
+#
+# This is safe here because the control server (port 8000) is NOT published to
+# the host — it's reachable only by sibling containers on the internal Docker
+# network. If you'd rather require auth, change auth to "apikey", add
+# `apikey = "<secret>"`, and set GLUETUN_CONTROL_APIKEY=<secret> on the gateway
+# service (it sends the key in the X-API-Key header).
+[[roles]]
+name = "search-gateway-readonly"
+routes = ["GET /v1/publicip/ip"]
+auth = "none"

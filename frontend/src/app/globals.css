@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* The dashboard has one theme, dark, whatever the browser prefers. Colors come from the utility classes in
+   layout.tsx: an unlayered `body { background }` here would override them. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: dark;
+}

@@ -1,0 +1,838 @@
+providers:
+  brave:
+    display_name: "Brave Search"
+    dashboard_url: "https://api-dashboard.search.brave.com/"
+    enabled: true
+    ops: ["search:web", "search:news", "ai:grounding", "suggest"]
+    priority:
+      "search:web": 2
+      "search:news": 1
+      "ai:grounding": 1
+      "suggest": 1
+    env_keys: { api_key: "BRAVE_API_KEY" }
+    active_plan: free
+    limits: { rps: 1, rpm: null, burst: 10, monthly_cap: 2000 }
+    units: { "search:web": "request", "ai:grounding": "request", "suggest": "request" }
+    pricing_usd:
+      "search:web": 0.005
+      "ai:grounding:query": 0.004
+      "ai:grounding:input_token": 0.000005
+      "ai:grounding:output_token": 0.000005
+      "suggest": 0.0005
+    features: ["web","images","news","videos","schemas","infobox","faqs","discussions","locations","summarizer","grounding"]
+    rights: { ai_inference: true, storage: false, tos_url: "https://brave.com/search/api/", tos_version: "2025-01" }
+    params:
+      supports: ["include_domains","exclude_domains","freshness_days","country","lang","safesearch","max_results"]
+      defaults: { max_results: 10, safesearch: "moderate" }
+    plans:
+      free:
+        limits: { rps: 1, monthly_cap: 2000 }
+        rights: { storage: false, ai_inference: true }
+      base_ai:
+        limits: { rps: 20, monthly_cap: 20000000 }
+        pricing_usd: { "search:web": 0.005 }
+        free_monthly_quota: 1000
+        rights: { storage: true, ai_inference: true }
+      pro_ai:
+        limits: { rps: 50, monthly_cap: null }
+        pricing_usd: { "search:web": 0.009 }
+        rights: { storage: true, ai_inference: true }
+    pricing_source_urls:
+      - "https://api-dashboard.search.brave.com/app/plans"
+      - "https://api-dashboard.search.brave.com/app/plans?tab=grounding"
+    pricing_last_refreshed_at: null
+  headless_playwright:
+    display_name: "Headless Playwright"
+    dashboard_url: null
+    enabled: true
+    ops: ["extract:web"]
+    priority:
+      "extract:web": 2
+    env_keys: {}
+    active_plan: local
+    limits: { rps: 2, rpm: null, burst: 5, monthly_cap: null }
+    units: { "extract:web": "request" }
+    pricing_usd:
+      "extract:web": 0.000
+    features: ["web", "javascript"]
+    rights: { ai_inference: true, storage: true }
+    params:
+      supports: ["timeout_ms", "render"]
+      defaults: { timeout_ms: 15000 }
+    plans:
+      local:
+        limits: { rps: 2 }
+        pricing_usd: { "extract:web": 0.0 }
+
+  tavily:
+    display_name: "Tavily"
+    dashboard_url: "https://app.tavily.com/"
+    enabled: true
+    ops: ["search:web","extract:web","map:site","crawl:site"]
+    priority:
+      "search:web": 3
+      "extract:web": 1
+      "map:site": 1
+      "crawl:site": 1
+    env_keys: { api_key: "TAVILY_API_KEY" }
+    active_plan: free
+    limits: { rpm: 100, rps: null, burst: 300, monthly_cap: 1000 }
+    units:
+      "search:web": "credit"
+      "extract:web": "credit"
+      "map:site": "credit"
+      "crawl:site": "credit"
+    pricing_usd:
+      "credit": 0.008
+    credits_per:
+      "search:web:basic": { per: "query", credits: 1 }
+      "search:web:advanced": { per: "query", credits: 2 }
+      "extract:web:basic": { per: "5_urls", credits: 1 }
+      "extract:web:advanced": { per: "5_urls", credits: 2 }
+    params:
+      supports: ["include_domains","exclude_domains","freshness_days","lang","search_depth","extract_depth","max_results"]
+      defaults: { search_depth: "basic", extract_depth: "basic", max_results: 10 }
+    plans:
+      free:
+        limits: { rpm: 100, monthly_cap: 1000 }
+      payg:
+        pricing_usd: { "credit": 0.008 }
+    pricing_source_urls:
+      - "https://docs.tavily.com/documentation/api-credits"
+      - "https://docs.tavily.com/documentation/rate-limits"
+    pricing_last_refreshed_at: null
+
+  duckduckgo:
+    display_name: "DuckDuckGo"
+    dashboard_url: null
+    enabled: true
+    ops: ["search:web", "search:news", "search:image", "search:video"]
+    priority:
+      "search:web": 1
+      "search:news": 2
+      "search:image": 1
+      "search:video": 1
+    env_keys: {}
+    active_plan: free
+    limits: { rps: 3, rpm: 120, monthly_cap: null }
+    units: { "search:web": "request", "search:news": "request" }
+    pricing_usd:
+      "search:web": 0.0
+      "search:news": 0.0
+    features: ["web", "news", "images", "videos"]
+    rights: { ai_inference: true, storage: false }
+    params:
+      supports: ["region", "timelimit", "safesearch", "max_results"]
+      defaults: { max_results: 10, safesearch: "moderate" }
+    plans:
+      free:
+        limits: { rps: 3, rpm: 120, monthly_cap: null }
+
+  hackernews:
+    display_name: "Hacker News"
+    dashboard_url: "https://news.ycombinator.com/"
+    enabled: true
+    ops: ["search:news", "fetch:story", "fetch:top", "fetch:new", "fetch:best"]
+    priority:
+      "search:news": 3
+    env_keys: {}
+    active_plan: free
+    limits: { rps: 10, rpm: null, monthly_cap: null }
+    units: { "search:news": "request" }
+    pricing_usd:
+      "search:news": 0.0
+    features: ["news", "tech", "comments"]
+    rights: { ai_inference: true, storage: true }
+    params:
+      supports: ["tags", "points_min", "max_results"]
+      defaults: { max_results: 10 }
+    plans:
+      free:
+        limits: { rps: 10, monthly_cap: null }
+
+  lobsters:
+    display_name: "Lobste.rs"
+    dashboard_url: "https://lobste.rs/"
+    enabled: true
+    ops: ["fetch:hottest", "fetch:newest", "fetch:active"]
+    priority:
+      "fetch:hottest": 1
+    env_keys: {}
+    active_plan: free
+    limits: { rps: 5, rpm: null, monthly_cap: null }
+    units: { "fetch:hottest": "request" }
+    pricing_usd:
+      "fetch:hottest": 0.0
+    features: ["tech", "programming", "tags"]
+    rights: { ai_inference: true, storage: true }
+    params:
+      supports: ["tag"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 5, monthly_cap: null }
+
+  wikipedia:
+    display_name: "Wikipedia"
+    dashboard_url: "https://en.wikipedia.org/"
+    enabled: true
+    ops: ["search:wiki", "extract:article", "fetch:page"]
+    priority:
+      "search:wiki": 1
+      "extract:article": 1
+    env_keys: {}
+    active_plan: free
+    limits: { rps: 10, rpm: null, monthly_cap: null }
+    units: { "search:wiki": "request", "extract:article": "request" }
+    pricing_usd:
+      "search:wiki": 0.0
+      "extract:article": 0.0
+    features: ["encyclopedia", "multilingual", "open_content"]
+    rights: { ai_inference: true, storage: true, tos_version: "cc-by-sa-4.0" }
+    params:
+      supports: ["lang", "max_results", "extract_intro_only"]
+      defaults: { max_results: 10, lang: "en" }
+    plans:
+      free:
+        limits: { rps: 10, monthly_cap: null }
+
+  # ============== v2 primary search ==============
+
+  keenable:
+    display_name: "Keenable"
+    dashboard_url: "https://app.keenable.ai/console"
+    enabled: true
+    # Explicit-only on v1 (no change to v1 auto routing); /v2/search uses it first.
+    auto_select: false
+    ops: ["search:web", "search:news", "extract:web"]
+    priority:
+      "search:web": 1
+      "search:news": 1
+      "extract:web": 3
+    env_keys: { api_key: "KEENABLE_API_KEY" }
+    active_plan: free
+    # 10 rps per organization upstream; the adapter paces at 8 rps. The free allowance
+    # is 100,000 credits a month (one per search or fetch).
+    limits: { rps: 8, rpm: null, burst: 8, monthly_cap: 100000 }
+    units: { "search:web": "request", "search:news": "request", "extract:web": "request" }
+    pricing_usd:
+      "search:web": 0.0
+      "search:news": 0.0
+      "extract:web": 0.0
+    features: ["web", "news", "own_index", "site_filter", "published_after", "fetch"]
+    # Storage terms are unpublished; treat results as transient until confirmed.
+    rights: { ai_inference: true, storage: false, tos_url: "https://docs.keenable.ai/credits.md" }
+    params:
+      supports: ["include_domains", "freshness_days", "max_results"]
+      defaults: { max_results: 10 }
+    plans:
+      free:
+        limits: { rps: 8, monthly_cap: 100000 }
+        pricing_usd: { "search:web": 0.0 }
+      paid:
+        limits: { rps: 8, monthly_cap: null }
+        pricing_usd: { "search:web": 0.004 }
+    pricing_source_urls:
+      - "https://docs.keenable.ai/credits.md"
+      - "https://docs.keenable.ai/rate-limits.md"
+
+  # ============== Phase 2: Premium Extraction ==============
+
+  jina:
+    display_name: "Jina AI"
+    dashboard_url: "https://jina.ai/dashboard/"
+    enabled: true
+    ops: ["extract:web", "search:web", "ai:grounding", "ai:segment", "ai:embed", "ai:rerank"]
+    priority:
+      "extract:web": 1
+      "search:web": 4
+      "ai:grounding": 2
+    env_keys: { api_key: "JINA_AI_API_KEY" }
+    active_plan: free
+    limits: { rps: 10, rpm: null, monthly_cap: null }
+    units: { "extract:web": "request", "search:web": "request" }
+    pricing_usd:
+      "extract:web": 0.0
+      "search:web": 0.0
+    features: ["reader", "search", "grounding", "embeddings", "reranker", "segmenter"]
+    rights: { ai_inference: true, storage: true }
+    params:
+      supports: ["format", "timeout_ms"]
+      defaults: { format: "markdown" }
+    plans:
+      free:
+        limits: { rps: 10, monthly_cap: null }
+
+  firecrawl:
+    display_name: "Firecrawl"
+    dashboard_url: "https://firecrawl.dev/app"
+    enabled: true
+    ops: ["extract:web", "map:site", "crawl:site", "extract:structured"]
+    priority:
+      "extract:web": 2
+      "map:site": 2
+      "crawl:site": 2
+    env_keys: { api_key: "FIRECRAWL_API_KEY" }
+    active_plan: free
+    limits: { rpm: 30, monthly_cap: 500 }
+    units: { "extract:web": "credit", "map:site": "credit", "crawl:site": "credit" }
+    pricing_usd:
+      "credit": 0.01
+    features: ["scrape", "map", "crawl", "llm_extract", "screenshot"]
+    rights: { ai_inference: true, storage: true }
+    params:
+      supports: ["formats", "limit", "scrape_options"]
+      defaults: { formats: ["markdown"] }
+    plans:
+      free:
+        limits: { rpm: 30, monthly_cap: 500 }
+      growth:
+        limits: { rpm: 100, monthly_cap: 50000 }
+        pricing_usd: { "credit": 0.008 }
+
+  # ============== Phase 3: News Aggregators ==============
+  
+  newsapi:
+    display_name: "NewsAPI"
+    dashboard_url: "https://newsapi.org/account"
+    enabled: true
+    ops: ["search:news", "fetch:headlines"]
+    priority:
+      "search:news": 1
+    env_keys: { api_key: "NEWSAPI_API_KEY" }
+    active_plan: free
+    limits: { daily_cap: 100 }
+    units: { "search:news": "request" }
+    pricing_usd:
+      "search:news": 0.0
+    features: ["news", "headlines", "80k_sources"]
+    rights: { ai_inference: false, storage: false }
+    params:
+      supports: ["country", "category", "sources", "domains", "from_date", "to_date", "lang", "sort_by"]
+      defaults: { sort_by: "publishedAt" }
+    plans:
+      free:
+        limits: { daily_cap: 100 }
+        rights: { ai_inference: false, storage: false }
+      business:
+        limits: { daily_cap: 250000 }
+        pricing_usd: { "search:news": 0.002 }
+        rights: { ai_inference: true, storage: true }
+
+  gnews:
+    display_name: "GNews"
+    dashboard_url: "https://gnews.io/dashboard"
+    enabled: true
+    ops: ["search:news", "fetch:headlines"]
+    priority:
+      "search:news": 2
+    env_keys: { api_key: "GNEWS_API_KEY" }
+    active_plan: free
+    limits: { daily_cap: 100 }
+    units: { "search:news": "request" }
+    pricing_usd:
+      "search:news": 0.0
+    features: ["news", "headlines", "full_content"]
+    rights: { ai_inference: true, storage: true }
+    params:
+      supports: ["country", "category", "lang", "from_date", "to_date", "in"]
+      defaults: {}
+    plans:
+      free:
+        limits: { daily_cap: 100 }
+
+  google_cse:
+    quota_timezone: America/Los_Angeles
+    display_name: "Google Custom Search"
+    dashboard_url: "https://programmablesearchengine.google.com/"
+    enabled: true
+    ops: ["search:web", "search:image"]
+    priority:
+      "search:web": 2
+      "search:image": 1
+    env_keys: { api_key: "GOOGLE_SEARCH_API_KEY", engine_id: "GOOGLE_SEARCH_ENGINE_ID" }
+    active_plan: free
+    limits: { daily_cap: 100 }
+    units: { "search:web": "query", "search:image": "query" }
+    pricing_usd:
+      "query": 0.005
+    features: ["web", "images", "site_search", "file_type", "date_filter"]
+    rights: { ai_inference: false, storage: false }
+    params:
+      supports: ["site_search", "date_restrict", "file_type", "lang", "country", "safe", "exact_terms", "exclude_terms"]
+      defaults: { safe: "active" }
+    plans:
+      free:
+        limits: { daily_cap: 100 }
+        pricing_usd: { "query": 0.0 }
+      paid:
+        limits: { daily_cap: null }
+        pricing_usd: { "query": 0.005 }
+
+  # ============== Phase 4: Academic ==============
+  
+  arxiv:
+    display_name: "arXiv"
+    dashboard_url: "https://arxiv.org/"
+    enabled: true
+    ops: ["search:academic", "fetch:paper"]
+    priority:
+      "search:academic": 2
+    active_plan: free
+    limits: { rps: 3 }
+    units: { "search:academic": "request" }
+    pricing_usd:
+      "search:academic": 0.0
+    features: ["papers", "preprints", "2.4M_papers", "no_auth"]
+    rights: { ai_inference: true, storage: true, tos_version: "arxiv-2025" }
+    params:
+      supports: ["category", "author", "title", "max_results", "sort_by"]
+      defaults: { max_results: 10 }
+    plans:
+      free:
+        limits: { rps: 3 }
+
+  semantic_scholar:
+    display_name: "Semantic Scholar"
+    dashboard_url: "https://www.semanticscholar.org/product/api"
+    enabled: true
+    ops: ["search:academic", "fetch:paper", "fetch:citations", "fetch:references"]
+    priority:
+      "search:academic": 1
+      "fetch:citations": 1
+    env_keys: { api_key: "SEMANTIC_SCHOLAR_API_KEY" }
+    active_plan: free
+    limits: { rpm: 20 }
+    units: { "search:academic": "request" }
+    pricing_usd:
+      "search:academic": 0.0
+    features: ["papers", "citations", "references", "tldr", "200M_papers"]
+    rights: { ai_inference: true, storage: true, tos_version: "s2-2025" }
+    params:
+      supports: ["year", "venue", "fields_of_study", "open_access", "fields"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rpm: 20 }
+      academic:
+        limits: { rpm: 100 }
+
+  openalex:
+    display_name: "OpenAlex"
+    dashboard_url: "https://openalex.org/"
+    enabled: true
+    ops: ["search:academic", "fetch:work", "fetch:author", "fetch:institution"]
+    priority:
+      "search:academic": 3
+    active_plan: free
+    limits: { rps: 10 }
+    units: { "search:academic": "request" }
+    pricing_usd:
+      "search:academic": 0.0
+    features: ["papers", "authors", "institutions", "concepts", "250M_works", "cc0"]
+    rights: { ai_inference: true, storage: true, tos_version: "openalex-cc0" }
+    params:
+      supports: ["from_publication_date", "to_publication_date", "type", "is_oa", "cited_by_count_min"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 10 }
+
+  # ============== Phase 5: Social ==============
+  
+  github:
+    display_name: "GitHub"
+    dashboard_url: "https://github.com/settings/tokens"
+    enabled: true
+    ops: ["search:code", "search:repo", "search:issues", "fetch:repo"]
+    priority:
+      "search:code": 1
+      "search:repo": 1
+    env_keys: { api_key: "GITHUB_TOKEN" }
+    active_plan: free
+    limits: { rpm: 10 }
+    units: { "search:code": "request" }
+    pricing_usd:
+      "search:code": 0.0
+    features: ["code", "repos", "issues", "prs", "users"]
+    rights: { ai_inference: false, storage: false }
+    params:
+      supports: ["language", "user", "org", "stars_min", "forks_min", "license", "sort"]
+      defaults: { sort: "stars" }
+    plans:
+      free:
+        limits: { rpm: 10 }
+      authenticated:
+        limits: { rpm: 30 }
+
+  reddit:
+    display_name: "Reddit"
+    dashboard_url: "https://www.reddit.com/prefs/apps"
+    enabled: true
+    ops: ["search:social", "fetch:subreddit", "fetch:post", "fetch:media"]
+    priority:
+      "search:social": 1
+    env_keys:
+      client_id: "REDDIT_CLIENT_ID"
+      client_secret: "REDDIT_CLIENT_SECRET"
+      username: "REDDIT_USERNAME"
+      password: "REDDIT_PASSWORD"
+    active_plan: free
+    limits: { rps: 2, rpm: 90 }
+    units:
+      "search:social": "request"
+      "fetch:subreddit": "request"
+      "fetch:post": "request"
+      "fetch:media": "request"
+    pricing_usd:
+      "search:social": 0.0
+      "fetch:subreddit": 0.0
+      "fetch:post": 0.0
+      "fetch:media": 0.0
+    features: ["posts", "subreddits", "comments", "media", "live", "archive", "rss"]
+    rights: { ai_inference: false, storage: false }
+    params:
+      supports: ["subreddit", "author", "time", "sort", "after", "limit", "post_id"]
+      defaults: { sort: "hot", time: "all" }
+    plans:
+      free:
+        limits: { rps: 2, rpm: 90 }
+
+  nitter:
+    display_name: "Twitter/X (via Nitter)"
+    dashboard_url: "https://xcancel.com/"
+    # Disabled: the public instances no longer serve timelines, and zedeus/nitter was archived on 2026-10-09.
+    # The `x` provider replaces it. To use it with a working or self-hosted instance,
+    # set this to true and point NITTER_UPSTREAMS at the instance; no code change is needed.
+    enabled: false
+    ops: ["search:social", "fetch:profile", "fetch:tweet"]
+    priority:
+      "search:social": 3
+      "fetch:profile": 1
+      "fetch:tweet": 1
+    env_keys: { upstreams: "NITTER_UPSTREAMS" }
+    active_plan: free
+    limits: { rps: 1, rpm: 30, monthly_cap: 1000 }
+    units:
+      "search:social": "request"
+      "fetch:profile": "request"
+      "fetch:tweet": "request"
+    pricing_usd:
+      "search:social": 0.0
+      "fetch:profile": 0.0
+      "fetch:tweet": 0.0
+    features: ["tweets", "profiles", "replies", "engagement", "media", "no_auth", "self_hostable"]
+    rights:
+      ai_inference: true
+      storage: false
+      tos_version: "nitter-scrape"
+      notes: "Reads the HTML of the Nitter instances in NITTER_UPSTREAMS. Use an instance you host, or one whose operator allows it; xcancel.com asks not to be scraped."
+    params:
+      supports:
+        - "max_results"
+        - "include_replies"
+        - "include_retweets"
+        - "include_pinned"
+        - "include_stats"
+        - "include_media"
+        - "include_quote_tweets"
+        - "media_only"
+        - "fetch_comments"
+        - "top_n_comments"
+        - "sort_comments_by"
+        - "min_comment_likes"
+      defaults:
+        max_results: 20
+        include_stats: true
+        include_media: true
+        include_quote_tweets: true
+        fetch_comments: true
+        sort_comments_by: "default"
+    plans:
+      free:
+        limits: { rps: 1, rpm: 30, monthly_cap: 1000 }
+
+  x:
+    display_name: "X / Twitter (x.com's public pages, X API backstop)"
+    dashboard_url: "https://console.x.com/"
+    # Replaces nitter (2026-12-06). Reads the posts x.com embeds in the pages it serves
+    # logged-out visitors (an account's ~5 newest originals plus the pinned post; a post
+    # and some replies), free, no account. When a page cannot be read, the official X API
+    # (pay per use, bearer in X_API_BEARER_TOKEN) stands in, inside a daily budget across
+    # every caller of the gateway, kept in x.db. Over budget with the page failing => 429
+    # x_api_daily_budget_exhausted. GET /v1/admin/x-health shows which path is serving.
+    enabled: true
+    ops: ["fetch:profile", "fetch:tweet"]
+    priority:
+      "fetch:profile": 1
+      "fetch:tweet": 1
+    active_plan: free
+    limits: { rps: 2, rpm: 120 }
+    units:
+      "fetch:profile": "request"
+      "fetch:tweet": "request"
+    # The page is free; API spend is metered per call from x.db and attributed per request.
+    pricing_usd:
+      "fetch:profile": 0.0
+      "fetch:tweet": 0.0
+    # Timelines must stay fresh; the gateway-wide 12 h search TTL would pin old posts.
+    cache_ttl_seconds:
+      "fetch:profile": 300
+      "fetch:tweet": 900
+    x_api:
+      bearer_env: "X_API_BEARER_TOKEN"
+      # UTC day, gateway-wide (X_API_DAILY_BUDGET_USD in .env overrides). X bills each post or
+      # user once per UTC day; responses without data are free (docs.x.com pricing, 2026-12-02).
+      daily_budget_usd: 0.10
+      post_read_usd: 0.005
+      user_read_usd: 0.010
+    features: ["tweets", "profiles", "engagement", "views", "media", "quotes", "no_auth", "paid_backstop"]
+    rights:
+      ai_inference: true
+      storage: true
+      tos_version: "x-logged-out-web"
+      notes: "x.com's terms prohibit scraping without written consent; the logged-out page path reads only what x.com shows any visitor, paced (0.5 s between page reads). The API path is X's developer agreement."
+    params:
+      supports: ["max_results", "since_id"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 2, rpm: 120 }
+
+  # ============== Phase 6: Media ==============
+  
+  youtube:
+    quota_timezone: America/Los_Angeles
+    display_name: "YouTube"
+    dashboard_url: "https://console.cloud.google.com/apis/credentials"
+    enabled: true
+    ops: ["search:video", "fetch:video", "fetch:channel"]
+    priority:
+      "search:video": 1
+    env_keys: { api_key: "YOUTUBE_API_KEY" }
+    active_plan: free
+    limits: { daily_cap: 100 }
+    units: { "search:video": "unit" }
+    pricing_usd:
+      "search:video": 0.0
+    features: ["videos", "channels", "playlists"]
+    rights: { ai_inference: false, storage: false }
+    params:
+      supports: ["channel_id", "published_after", "region", "duration", "order"]
+      defaults: { order: "relevance" }
+    plans:
+      free:
+        limits: { daily_cap: 100 }
+
+  tmdb:
+    display_name: "TMDB"
+    dashboard_url: "https://www.themoviedb.org/settings/api"
+    enabled: true
+    ops: ["search:movie", "search:tv", "search:person", "fetch:movie", "fetch:tv"]
+    priority:
+      "search:movie": 1
+      "search:tv": 1
+    env_keys: { api_key: "TMDB_API_KEY" }
+    active_plan: free
+    limits: { rps: 40 }
+    units: { "search:movie": "request" }
+    pricing_usd:
+      "search:movie": 0.0
+    features: ["movies", "tv_shows", "people", "images", "videos"]
+    rights: { ai_inference: true, storage: true, tos_version: "tmdb-2025" }
+    params:
+      supports: ["year", "region", "language", "include_adult"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 40 }
+
+  # ============== Additional Providers ==============
+  
+  lemmy:
+    display_name: "Lemmy"
+    dashboard_url: "https://lemmy.ml/"
+    enabled: true
+    ops: ["search:social", "fetch:community", "fetch:post"]
+    priority:
+      "search:social": 2
+    active_plan: free
+    limits: { rps: 1 }
+    units: { "search:social": "request" }
+    pricing_usd:
+      "search:social": 0.0
+    features: ["posts", "communities", "federated", "no_auth"]
+    rights: { ai_inference: true, storage: true, tos_version: "lemmy-agpl" }
+    params:
+      supports: ["community", "type", "sort"]
+      defaults: { sort: "TopAll" }
+    plans:
+      free:
+        limits: { rps: 1 }
+
+  unpaywall:
+    display_name: "Unpaywall"
+    dashboard_url: "https://unpaywall.org/"
+    enabled: true
+    ops: ["resolve:doi", "fetch:oa_location"]
+    priority:
+      "resolve:doi": 1
+    active_plan: free
+    limits: { rps: 10 }
+    units: { "resolve:doi": "request" }
+    pricing_usd:
+      "resolve:doi": 0.0
+    features: ["open_access", "doi_lookup", "pdf_urls", "no_auth"]
+    rights: { ai_inference: true, storage: true, tos_version: "unpaywall-2025" }
+    params:
+      supports: []
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 10 }
+
+  google_books:
+    quota_timezone: America/Los_Angeles
+    display_name: "Google Books"
+    dashboard_url: "https://console.cloud.google.com/apis/credentials"
+    enabled: true
+    ops: ["search:book", "fetch:book"]
+    priority:
+      "search:book": 1
+    env_keys: { api_key: "GOOGLE_BOOKS_API_KEY" }
+    active_plan: free
+    limits: { daily_cap: 1000 }
+    units: { "search:book": "request" }
+    pricing_usd:
+      "search:book": 0.0
+    features: ["books", "authors", "isbn", "previews"]
+    rights: { ai_inference: true, storage: true, tos_version: "google-books-2025" }
+    params:
+      supports: ["author", "title", "subject", "isbn", "publisher"]
+      defaults: {}
+    plans:
+      free:
+        limits: { daily_cap: 1000 }
+
+  musicbrainz:
+    display_name: "MusicBrainz"
+    dashboard_url: "https://musicbrainz.org/"
+    enabled: true
+    ops: ["search:artist", "search:album", "search:track", "fetch:artist", "fetch:release"]
+    priority:
+      "search:artist": 1
+    active_plan: free
+    limits: { rps: 1 }
+    units: { "search:artist": "request" }
+    pricing_usd:
+      "search:artist": 0.0
+    features: ["artists", "albums", "tracks", "cc0", "no_auth"]
+    rights: { ai_inference: true, storage: true, tos_version: "musicbrainz-cc0" }
+    params:
+      supports: ["country", "type"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 1 }
+
+  omdb:
+    display_name: "OMDB"
+    dashboard_url: "https://www.omdbapi.com/"
+    enabled: true
+    ops: ["search:movie", "fetch:movie"]
+    priority:
+      "search:movie": 2
+    env_keys: { api_key: "OMDB_API_KEY" }
+    active_plan: free
+    limits: { daily_cap: 1000 }
+    units: { "search:movie": "request" }
+    pricing_usd:
+      "search:movie": 0.0
+    features: ["movies", "tv_shows", "imdb_ratings"]
+    rights: { ai_inference: true, storage: true, tos_version: "omdb-2025" }
+    params:
+      supports: ["type", "year"]
+      defaults: {}
+    plans:
+      free:
+        limits: { daily_cap: 1000 }
+
+  podcastindex:
+    display_name: "PodcastIndex"
+    dashboard_url: "https://podcastindex.org/"
+    enabled: true
+    ops: ["search:podcast", "fetch:podcast", "fetch:episodes", "trending:podcasts"]
+    priority:
+      "search:podcast": 1
+    env_keys: { api_key: "PODCASTINDEX_API_KEY", api_secret: "PODCASTINDEX_API_SECRET" }
+    active_plan: free
+    limits: { rps: 10 }
+    units: { "search:podcast": "request" }
+    pricing_usd:
+      "search:podcast": 0.0
+    features: ["podcasts", "episodes", "trending", "open_api"]
+    rights: { ai_inference: true, storage: true, tos_version: "podcastindex-2025" }
+    params:
+      supports: ["category", "language"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 10 }
+
+  igdb:
+    display_name: "IGDB"
+    dashboard_url: "https://api-docs.igdb.com/"
+    enabled: true
+    ops: ["search:game", "fetch:game", "fetch:platform", "trending:games"]
+    priority:
+      "search:game": 1
+    env_keys: { client_id: "TWITCH_CLIENT_ID", client_secret: "TWITCH_CLIENT_SECRET" }
+    active_plan: free
+    limits: { rps: 4 }
+    units: { "search:game": "request" }
+    pricing_usd:
+      "search:game": 0.0
+    features: ["games", "platforms", "genres", "screenshots", "videos"]
+    rights: { ai_inference: true, storage: true, tos_version: "igdb-2025" }
+    params:
+      supports: ["platform", "genre", "year", "rating_min", "fields"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 4 }
+
+  comicvine:
+    display_name: "ComicVine"
+    dashboard_url: "https://comicvine.gamespot.com/api/"
+    enabled: true
+    ops: ["search:character", "search:issue", "search:volume", "fetch:character", "fetch:issue"]
+    priority:
+      "search:character": 1
+    env_keys: { api_key: "COMICVINE_API_KEY" }
+    active_plan: free
+    limits: { rps: 1 }
+    units: { "search:character": "request" }
+    pricing_usd:
+      "search:character": 0.0
+    features: ["characters", "issues", "volumes", "publishers"]
+    rights: { ai_inference: true, storage: true, tos_version: "comicvine-2025" }
+    params:
+      supports: ["resources"]
+      defaults: {}
+    plans:
+      free:
+        limits: { rps: 1 }
+
+fallbacks:
+  defaults:
+    max_hops: 1
+    hedge_after_ms: 0
+    do_not_fallback_on: ["400","401","403"]
+    thin_results_threshold: 1
+  search:web:
+    duckduckgo: { order: ["brave","tavily"], on: ["429","timeout","5xx","circuit_open","thin_results"] }
+    brave:  { order: ["tavily"],  on: ["429","timeout","5xx","circuit_open","thin_results"] }
+    tavily: { order: ["brave"],   on: ["429","timeout","5xx","circuit_open","thin_results"] }
+  extract:web:
+    tavily: { order: ["headless"], on: ["429","timeout","5xx","circuit_open"] }
+
